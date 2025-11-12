@@ -1,0 +1,52 @@
+=IFERROR(
+  INDEX(
+    FILTER(
+      'Shared Documents/General/Weekly Sales Op Meeting/264th on 4 July 2025/[RawData_OpptyList_6July2025.xlsx]Export'!$I$2:$I$1944,
+      (
+        BYROW('Shared Documents/General/Weekly Sales Op Meeting/264th on 4 July 2025/[RawData_OpptyList_6July2025.xlsx]Export'!$BH$2:$BH$1944,
+          LAMBDA(bhText,
+            LET(
+              generic, {"RS","RSU","RSUD","RSUP","Hospital","Rumah","Sakit","Bandung","Jakarta","Gianyar","Medan","Surabaya"},
+              bhWords, TEXTSPLIT(bhText, {" ",",",".","(",")"}),
+              oWords, TEXTSPLIT(O9, {" ",",",".","(",")"}),
+              bhKey, FILTER(bhWords, ISNA(MATCH(bhWords, generic, 0))),
+              oKey, FILTER(oWords, ISNA(MATCH(oWords, generic, 0))),
+              matchCount, SUM(--ISNUMBER(MATCH(oWords, bhWords, 0))),
+              keyMatch, SUM(--ISNUMBER(MATCH(oKey, bhKey, 0))),
+              wordCount, COUNTA(oWords),
+              matchScore, matchCount / wordCount,
+              AND(matchScore >= 0.66, keyMatch >= 1)
+            )
+          )
+        )
+      ) *
+      (
+        BYROW('Shared Documents/General/Weekly Sales Op Meeting/264th on 4 July 2025/[RawData_OpptyList_6July2025.xlsx]Export'!$F$2:$F$1944,
+          LAMBDA(fText,
+            LET(
+              wWords, TEXTSPLIT(W9, {" ",",",".","(",")"}),
+              wCount, COUNTA(wWords),
+              fWords, TEXTSPLIT(fText, {" ",",",".","(",")"}),
+              matchCount, SUM(--ISNUMBER(MATCH(wWords, fWords, 0))),
+              IF(wCount = 1, EXACT(W9, fText), matchCount >= 1)
+            )
+          )
+        )
+      ) *
+      (
+        BYROW('Shared Documents/General/Weekly Sales Op Meeting/264th on 4 July 2025/[RawData_OpptyList_6July2025.xlsx]Export'!$O$2:$O$1944,
+          LAMBDA(oText,
+            LET(
+              xWords, TEXTSPLIT(X9, {" ",",",".","(",")"}),
+              oWords, TEXTSPLIT(oText, {" ",",",".","(",")"}),
+              matchCount, SUM(--ISNUMBER(MATCH(xWords, oWords, 0))),
+              matchCount >= 2
+            )
+          )
+        )
+      )
+    ),
+    1
+  ),
+  NA()
+)
